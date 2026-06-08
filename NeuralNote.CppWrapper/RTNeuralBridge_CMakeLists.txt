@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.16)
+project(RTNeuralBridge)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# RTNeural
+add_subdirectory(ThirdParty/RTNeural)
+
+# JUCE for BinaryData
+add_subdirectory(ThirdParty/JUCE)
+juce_add_binary_data(BinaryDataLib SOURCES
+    ${CMAKE_CURRENT_LIST_DIR}/../Lib/ModelData/*.json
+)
+
+# RTNeural Bridge DLL
+add_library(RTNeuralBridge SHARED
+    RTNeuralBridge.cpp
+)
+
+target_link_libraries(RTNeuralBridge
+    PRIVATE
+    RTNeural
+    BinaryDataLib
+)
+
+target_include_directories(RTNeuralBridge
+    PRIVATE
+    ${CMAKE_CURRENT_LIST_DIR}/../ThirdParty/RTNeural
+    ${CMAKE_CURRENT_LIST_DIR}/../Lib/Model
+)
+
+# Set output to plugin directory
+set_target_properties(RTNeuralBridge PROPERTIES
+    LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
+)
